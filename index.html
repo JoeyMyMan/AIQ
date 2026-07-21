@@ -141,13 +141,6 @@
       <input type="text" id="inpSchool" placeholder="如：温州市 XX 实验学校" maxlength="30">
     </div>
     <button class="btn btn-primary" onclick="startQuiz()">开始测评（16 题）</button>
-    <button class="btn btn-ghost" onclick="showQR()">📱 生成扫码入口二维码</button>
-  </div>
-
-  <div class="card" id="qrCard" style="display:none">
-    <h3>扫码开始测评</h3>
-    <div id="qrBox"></div>
-    <p style="text-align:center;color:#888">让学员用微信扫一扫，即可打开本测评页面</p>
   </div>
 
   <p class="footer-note">本测评结果仅用于自我认知提升 · 共 16 题 · 约 3 分钟</p>
@@ -195,18 +188,23 @@
   <div class="card" style="text-align:center">
     <h3>🚀 想系统提升学校 AI 落地能力？</h3>
     <p>我们面向温州 K12 学校提供「校长 AI 领导力工作坊 + 教师 AI 应用培训 + 校园 AI 场景落地」一体化解决方案，已帮助多所学校实现管理提效与课堂升级。</p>
-    <button class="btn btn-primary" style="margin-top:14px" onclick="document.getElementById('qrDemo').scrollIntoView({behavior:'smooth'})">预约方案演示</button>
-    <div id="qrDemo" style="margin-top:18px">
-      <img src="QR.png" alt="顾问微信二维码" style="width:200px;max-width:70%;border-radius:12px;border:1px solid #eef1f6">
-      <p style="font-size:13px;color:#888;margin-top:8px">长按识别二维码，添加顾问微信<br>预约 AI 教育解决方案演示</p>
-    </div>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="showDemoQR()">预约方案演示</button>
     <button class="btn btn-ghost" onclick="restart()">重新测评</button>
   </div>
 
   <p class="footer-note">测评理论依据：中山大学 × MIT「人工智能商（AIQ）」研究（2024）<br>本测评为科普自测工具，非临床或学术诊断</p>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<!-- 预约演示二维码弹窗 -->
+<div id="demoQrModal" onclick="hideDemoQR()" style="display:none;position:fixed;inset:0;background:rgba(10,20,40,.6);z-index:99;align-items:center;justify-content:center;padding:24px">
+  <div onclick="event.stopPropagation()" style="background:#fff;border-radius:20px;padding:28px 24px;text-align:center;max-width:320px;width:100%;box-shadow:0 16px 48px rgba(0,0,0,.3)">
+    <h3 style="font-size:16px;color:#1a3a6b;margin-bottom:16px">预约方案演示</h3>
+    <img src="QR.png" alt="顾问微信二维码" style="width:220px;max-width:80%;border-radius:12px;border:1px solid #eef1f6">
+    <p style="font-size:13px;color:#888;margin-top:12px;line-height:1.8">长按识别二维码，添加顾问微信<br>预约 AI 教育解决方案演示</p>
+    <button class="btn btn-ghost" style="margin-top:16px" onclick="hideDemoQR()">关闭</button>
+  </div>
+</div>
+
 <script>
 /* ================= 题库 =================
  * 维度（对应中山大学×MIT AIQ 研究的四个核心成分）：
@@ -381,19 +379,14 @@ function showResult() {
 
 function restart() { showPage("page-home"); }
 
-function showQR() {
-  const card = document.getElementById("qrCard");
-  card.style.display = card.style.display === "none" ? "block" : "none";
-  const box = document.getElementById("qrBox");
-  box.innerHTML = "";
-  const url = location.href.split("#")[0];
-  try {
-    new QRCode(box, { text: url, width: 180, height: 180,
-      colorDark: "#1a3a6b", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
-  } catch (e) {
-    box.innerHTML = '<p style="color:#c00;font-size:13px">二维码组件需联网加载。<br>请将此链接复制到「草料二维码」等工具生成：<br><b style="word-break:break-all">' + url + '</b></p>';
-  }
+function showDemoQR() {
+  document.getElementById("demoQrModal").style.display = "flex";
 }
+function hideDemoQR() {
+  document.getElementById("demoQrModal").style.display = "none";
+}
+
+
 </script>
 </body>
 </html>
