@@ -143,7 +143,7 @@
     <button class="btn btn-primary" onclick="startQuiz()">开始测评（16 题）</button>
   </div>
 
-  <p class="footer-note">本测评结果仅用于自我认知提升 · 共 16 题 · 约 3 分钟</p>
+  <p class="footer-note">本测评结果仅用于自我认知提升 · 共 16 题 · 约 3 分钟<br>提交即表示同意测评数据用于课程服务与学情分析</p>
 </div>
 
 <!-- ================= 答题页 ================= -->
@@ -270,6 +270,37 @@ const SOLUTIONS = {
   O: "开展「提示词与迭代实战训练」：以学校真实任务为素材，手把手训练多轮对话与提示词工程能力。",
 };
 
+/* ================= 数据回传 =================
+ * 学员提交后，测评数据会发送到此邮箱（formsubmit.co，免费免注册）。
+ * 注意：第一次有学员提交时，formsubmit 会向该邮箱发一封激活邮件，
+ * 需点一次确认链接，之后所有提交都会正常送达。
+ */
+const REPORT_EMAIL = "YOUR_EMAIL@example.com"; // TODO: 替换为接收邮箱
+
+function reportData(d) {
+  if (!REPORT_EMAIL || REPORT_EMAIL.indexOf("@") < 0 || REPORT_EMAIL === "YOUR_EMAIL@example.com") return;
+  const payload = {
+    _subject: "【AIQ测评】新提交 · " + d.name + " · " + d.total + "分",
+    _template: "table",
+    "称呼": d.name,
+    "学校": d.school || "（未填写）",
+    "总分": d.total + " / 80",
+    "等级": d.tier,
+    "AI理解力": d.dims.U + " / 20",
+    "任务分配力": d.dims.A + " / 20",
+    "整合判断力": d.dims.I + " / 20",
+    "协作优化力": d.dims.O + " / 20",
+    "最弱维度": d.weakest,
+    "作答明细(1-16题)": d.answers.join(","),
+    "提交时间": new Date().toLocaleString("zh-CN", { hour12: false })
+  };
+  fetch("https://formsubmit.co/ajax/" + REPORT_EMAIL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify(payload)
+  }).catch(function () { /* 静默失败，不影响学员查看报告 */ });
+}
+
 /* ================= 逻辑 ================= */
 let current = 0;
 const answers = new Array(QUESTIONS.length).fill(0);
@@ -373,6 +404,12 @@ function showResult() {
   const liAll = document.createElement("li");
   liAll.textContent = "建议以 3 个月为周期复测 AIQ，跟踪团队整体提升曲线。";
   list.appendChild(liAll);
+
+  // 回传数据（不影响展示）
+  reportData({
+    name: name, school: school, total: total, tier: tier.name,
+    dims: dimScores, weakest: DIMS[weakest].name, answers: answers
+  });
 
   showPage("page-result");
 }
