@@ -195,7 +195,11 @@
   <div class="card" style="text-align:center">
     <h3>🚀 想系统提升学校 AI 落地能力？</h3>
     <p>我们面向温州 K12 学校提供「校长 AI 领导力工作坊 + 教师 AI 应用培训 + 校园 AI 场景落地」一体化解决方案，已帮助多所学校实现管理提效与课堂升级。</p>
-    <button class="btn btn-primary" style="margin-top:14px" onclick="alert('请将此处替换为您的联系方式/报名表单链接')">预约方案演示</button>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="document.getElementById('qrDemo').scrollIntoView({behavior:'smooth'})">预约方案演示</button>
+    <div id="qrDemo" style="margin-top:18px">
+      <img src="QR.png" alt="顾问微信二维码" style="width:200px;max-width:70%;border-radius:12px;border:1px solid #eef1f6">
+      <p style="font-size:13px;color:#888;margin-top:8px">长按识别二维码，添加顾问微信<br>预约 AI 教育解决方案演示</p>
+    </div>
     <button class="btn btn-ghost" onclick="restart()">重新测评</button>
   </div>
 
