@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>校长AIQ测评 · 人工智能商自测</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f2f4f8; color: #1f2329; min-height: 100vh;
+  }
+  .page { max-width: 480px; margin: 0 auto; padding: 20px 16px 48px; display: none; }
+  .page.active { display: block; animation: fadeIn .35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 首页 ---------- */
+  .hero {
+    background: linear-gradient(135deg, #1a3a6b 0%, #2e6fdb 100%);
+    border-radius: 20px; padding: 32px 24px; color: #fff; text-align: center;
+    box-shadow: 0 8px 24px rgba(46,111,219,.25);
+  }
+  .hero .badge {
+    display: inline-block; font-size: 12px; padding: 4px 12px; border-radius: 99px;
+    background: rgba(255,255,255,.18); margin-bottom: 14px; letter-spacing: 1px;
+  }
+  .hero h1 { font-size: 26px; line-height: 1.35; margin-bottom: 10px; }
+  .hero p { font-size: 13px; opacity: .85; line-height: 1.7; }
+  .card {
+    background: #fff; border-radius: 16px; padding: 20px; margin-top: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+  }
+  .card h3 { font-size: 15px; margin-bottom: 12px; color: #1a3a6b; }
+  .card p, .card li { font-size: 13px; color: #555; line-height: 1.8; }
+  .card ul { padding-left: 18px; }
+  .ref { font-size: 12px; color: #999; line-height: 1.7; margin-top: 8px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; }
+  .field input {
+    width: 100%; padding: 12px 14px; border: 1px solid #e0e4ea; border-radius: 10px;
+    font-size: 15px; outline: none; background: #fafbfc;
+  }
+  .field input:focus { border-color: #2e6fdb; background: #fff; }
+  .btn {
+    display: block; width: 100%; padding: 15px; border: none; border-radius: 12px;
+    font-size: 16px; font-weight: 600; cursor: pointer; transition: transform .1s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: linear-gradient(135deg, #2e6fdb, #1a56c4); color: #fff; box-shadow: 0 6px 16px rgba(46,111,219,.35); }
+  .btn-ghost { background: #fff; color: #2e6fdb; border: 1px solid #cfe0fa; margin-top: 10px; box-shadow: none; }
+
+  /* ---------- 答题页 ---------- */
+  .progress-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .progress-bar { flex: 1; height: 8px; background: #e4e8f0; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #2e6fdb, #5a9bff); border-radius: 99px; transition: width .3s; }
+  .progress-text { font-size: 13px; color: #888; white-space: nowrap; }
+  .q-dim {
+    display: inline-block; font-size: 12px; color: #2e6fdb; background: #e8f1ff;
+    padding: 4px 12px; border-radius: 99px; margin-bottom: 12px;
+  }
+  .q-text { font-size: 18px; line-height: 1.65; font-weight: 600; margin-bottom: 24px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; background: #fff; border: 1.5px solid #e6eaf2;
+    border-radius: 14px; padding: 15px 16px; margin-bottom: 12px; cursor: pointer;
+    font-size: 15px; transition: all .15s;
+  }
+  .opt .dot {
+    width: 20px; height: 20px; border-radius: 50%; border: 2px solid #ccd4e0; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .opt.selected { border-color: #2e6fdb; background: #eef4ff; color: #1a56c4; font-weight: 600; }
+  .opt.selected .dot { border-color: #2e6fdb; }
+  .opt.selected .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #2e6fdb; }
+  .likert-hint { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; margin: 18px 2px 8px; }
+  .likert-row { display: flex; gap: 8px; }
+  .likert-row .opt { flex: 1; flex-direction: column; gap: 6px; padding: 12px 4px; text-align: center; font-size: 12px; margin-bottom: 0; }
+  .likert-row .opt .num { font-size: 17px; font-weight: 700; }
+
+  /* ---------- 结果页 ---------- */
+  .score-hero {
+    background: linear-gradient(135deg, #1a3a6b, #2e6fdb); color: #fff; border-radius: 20px;
+    padding: 28px 24px; text-align: center; box-shadow: 0 8px 24px rgba(46,111,219,.25);
+  }
+  .score-hero .name { font-size: 13px; opacity: .8; margin-bottom: 8px; }
+  .score-hero .score { font-size: 52px; font-weight: 800; line-height: 1.1; }
+  .score-hero .score small { font-size: 16px; font-weight: 400; opacity: .7; }
+  .score-hero .tier { display: inline-block; margin-top: 12px; background: rgba(255,255,255,.18); padding: 6px 18px; border-radius: 99px; font-size: 15px; font-weight: 600; }
+  .score-hero .tier-desc { font-size: 13px; opacity: .85; margin-top: 12px; line-height: 1.7; }
+  .dim-row { margin-bottom: 16px; }
+  .dim-row .dim-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .dim-row .dim-head b { color: #1a3a6b; }
+  .dim-row .bar { height: 10px; background: #eef1f6; border-radius: 99px; overflow: hidden; }
+  .dim-row .bar i { display: block; height: 100%; border-radius: 99px; }
+  .dim-row .dim-note { font-size: 12px; color: #888; margin-top: 5px; line-height: 1.6; }
+  .gap-box { border-left: 4px solid #f0a23c; background: #fff8ee; border-radius: 0 12px 12px 0; padding: 14px 16px; margin-top: 8px; }
+  .gap-box b { color: #c77d1a; font-size: 14px; }
+  .gap-box p { font-size: 13px; color: #7a5a2a; margin-top: 6px; line-height: 1.8; }
+  .solution li { margin-bottom: 8px; }
+  .footer-note { text-align: center; font-size: 11px; color: #bbb; margin-top: 24px; line-height: 1.8; }
+  #qrBox { text-align: center; padding: 8px 0; }
+  #qrBox img, #qrBox canvas { margin: 10px auto; display: block; }
+</style>
+</head>
+<body>
+
+<!-- ================= 首页 ================= -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="badge">K12 校长专属 · 约 3 分钟</div>
+    <h1>校长人工智能商<br>（AIQ）自测</h1>
+    <p>AI 时代，决定学校竞争力的不是 AI 本身，<br>而是您理解与使用 AI 的能力。</p>
+  </div>
+
+  <div class="card">
+    <h3>📚 什么是 AIQ？</h3>
+    <p>中山大学秦昕教授团队与麻省理工学院（MIT）Jackson Lu 教授团队的最新研究首次提出「人工智能商」（Artificial Intelligence Quotient）：</p>
+    <ul style="margin-top:8px">
+      <li>AIQ 是<b>个人理解和使用 AI 的独特能力</b>，与 IQ、EQ 不同；</li>
+      <li>高 AIQ 者擅长发挥<b>人机互补</b>优势：识别人与 AI 各自擅长什么、合理分配任务、甄别整合 AI 输出、持续优化协作过程；</li>
+      <li>研究证明：<b>AIQ 比 IQ、EQ 更能预测人机协作的绩效</b>。</li>
+    </ul>
+    <p class="ref">研究来源：秦昕、Jackson Lu 等，中山大学管理学院 × MIT 合作研究（2024），论文全文见 psyarxiv/qjm3r。</p>
+  </div>
+
+  <div class="card">
+    <h3>🎯 本次测评将帮您发现</h3>
+    <ul>
+      <li>您在 <b>AI 理解、任务分配、整合判断、协作优化</b>四个维度上的真实水平；</li>
+      <li>您作为学校管理者在 AI 应用中<b>最薄弱的环节</b>；</li>
+      <li>一份针对您学校的 <b>AI 落地行动建议</b>。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>您的称呼（选填，将显示在报告中）</label>
+      <input type="text" id="inpName" placeholder="如：王校长" maxlength="20">
+    </div>
+    <div class="field">
+      <label>学校名称（选填，仅用于报告呈现）</label>
+      <input type="text" id="inpSchool" placeholder="如：温州市 XX 实验学校" maxlength="30">
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">开始测评（16 题）</button>
+    <button class="btn btn-ghost" onclick="showQR()">📱 生成扫码入口二维码</button>
+  </div>
+
+  <div class="card" id="qrCard" style="display:none">
+    <h3>扫码开始测评</h3>
+    <div id="qrBox"></div>
+    <p style="text-align:center;color:#888">让学员用微信扫一扫，即可打开本测评页面</p>
+  </div>
+
+  <p class="footer-note">本测评结果仅用于自我认知提升 · 共 16 题 · 约 3 分钟</p>
+</div>
+
+<!-- ================= 答题页 ================= -->
+<div class="page" id="page-quiz">
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">1 / 16</div>
+  </div>
+  <div class="card">
+    <div class="q-dim" id="qDim"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="likert-hint"><span>1 = 完全不符合</span><span>5 = 完全符合</span></div>
+    <div class="likert-row" id="optRow"></div>
+  </div>
+  <p class="footer-note">请根据您的真实情况作答，答案没有对错之分</p>
+</div>
+
+<!-- ================= 结果页 ================= -->
+<div class="page" id="page-result">
+  <div class="score-hero">
+    <div class="name" id="rName"></div>
+    <div class="score"><span id="rScore">0</span><small> / 80</small></div>
+    <div class="tier" id="rTier"></div>
+    <div class="tier-desc" id="rTierDesc"></div>
+  </div>
+
+  <div class="card">
+    <h3>📊 四维能力画像</h3>
+    <div id="dimBars"></div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 关键发现：您的短板</h3>
+    <div class="gap-box" id="gapBox"></div>
+  </div>
+
+  <div class="card">
+    <h3>💡 为您定制的提升路径</h3>
+    <ul class="solution" id="solutionList"></ul>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <h3>🚀 想系统提升学校 AI 落地能力？</h3>
+    <p>我们面向温州 K12 学校提供「校长 AI 领导力工作坊 + 教师 AI 应用培训 + 校园 AI 场景落地」一体化解决方案，已帮助多所学校实现管理提效与课堂升级。</p>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="alert('请将此处替换为您的联系方式/报名表单链接')">预约方案演示</button>
+    <button class="btn btn-ghost" onclick="restart()">重新测评</button>
+  </div>
+
+  <p class="footer-note">测评理论依据：中山大学 × MIT「人工智能商（AIQ）」研究（2024）<br>本测评为科普自测工具，非临床或学术诊断</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+/* ================= 题库 =================
+ * 维度（对应中山大学×MIT AIQ 研究的四个核心成分）：
+ * U = AI 理解力：识别自身与 AI 的互补性，理解 AI 的能力与边界
+ * A = 任务分配力：在人与 AI 之间合理分配任务
+ * I = 整合判断力：甄别、核查、整合 AI 的输出
+ * O = 协作优化力：通过提示词与迭代持续优化人机协作过程
+ * reverse = true 表示反向计分题
+ */
+const QUESTIONS = [
+  // --- 维度一：AI 理解力 U ---
+  { dim: "U", text: "我清楚目前主流 AI 工具（如大语言模型）擅长做什么、不擅长做什么。" },
+  { dim: "U", text: "我了解 AI 会产生「幻觉」（编造看似真实的信息），并知道哪些场景风险更高。" },
+  { dim: "U", reverse: true, text: "我认为只要学校采购了先进的 AI 产品，教学质量就会自动得到提升。" },
+  { dim: "U", text: "面对 AI 给出的答案，我能大致判断它是可靠推理，还是「一本正经地胡说」。" },
+  // --- 维度二：任务分配力 A ---
+  { dim: "A", text: "在学校管理工作中，我会先判断某项任务适合 AI 完成、人工完成，还是人机协同完成。" },
+  { dim: "A", text: "我倾向于把重复性文案工作（如通知初稿、会议纪要）交给 AI，把涉及情感与价值判断的工作留给人。" },
+  { dim: "A", reverse: true, text: "在教师评价、学生评语等涉及「人」的决策上，我更倾向于完全依赖 AI 的分析结果。" },
+  { dim: "A", text: "面对新任务（如制定校本课程方案），我会有意识地思考「AI 能在哪个环节帮上忙」。" },
+  // --- 维度三：整合判断力 I ---
+  { dim: "I", text: "使用 AI 生成公文、方案或发言稿时，我会核查事实、数据与表述，而不是直接使用。" },
+  { dim: "I", text: "当 AI 给出的方案与我校实际情况不符时，我能识别问题所在并要求它调整。" },
+  { dim: "I", text: "我会综合 AI 的建议与教师团队的经验，形成最终决策，而不是二选一。" },
+  { dim: "I", text: "我能分辨 AI 输出中哪些是通用套话、哪些对我校真正有价值。" },
+  // --- 维度四：协作优化力 O ---
+  { dim: "O", text: "使用 AI 时，我会通过多轮对话、补充背景信息来不断优化它的输出。" },
+  { dim: "O", text: "我会有意识地总结好用的提问（提示词）方法，并在学校管理团队中分享。" },
+  { dim: "O", text: "我会跟踪 AI 在教育领域的新应用，并思考如何引入本校的管理或教学场景。" },
+  { dim: "O", text: "过去半年，我使用 AI 完成工作的效率和效果明显在提升。" },
+];
+
+const DIMS = {
+  U: { name: "AI 理解力", color: "#2e6fdb",
+       note: "理解 AI 的能力与边界，识别人机互补点",
+       low: "对 AI 的能力边界尚不清晰，容易「高估 AI」或「不敢用 AI」。",
+       high: "能清晰判断 AI 擅长什么、不擅长什么，具备良好的 AI 认知基础。" },
+  A: { name: "任务分配力", color: "#35b58a",
+       note: "在人与 AI 之间合理分工，各展所长",
+       low: "在人机分工上缺乏清晰策略，可能该用 AI 的地方没用、不该依赖的地方过度依赖。",
+       high: "善于把合适的任务交给 AI，把关键的判断留给人。" },
+  I: { name: "整合判断力", color: "#f0a23c",
+       note: "核查、甄别并整合 AI 输出为可靠成果",
+       low: "对 AI 输出的甄别与核查意识偏弱，存在直接使用未经检验内容的风险。",
+       high: "能对 AI 输出进行批判性整合，产出可靠且贴合校情的成果。" },
+  O: { name: "协作优化力", color: "#8a63e8",
+       note: "通过提示与迭代，持续优化人机协作过程",
+       low: "与 AI 的互动多停留在「一问一答」，尚未掌握迭代优化的协作方法。",
+       high: "能通过多轮交互不断打磨 AI 产出，并带动团队共同成长。" },
+};
+
+const TIERS = [
+  { min: 65, name: "🏆 AI 领航者", desc: "您已具备出色的人机协作能力。下一步，是把个人能力转化为学校的组织级 AI 战略，引领区域教育数字化变革。" },
+  { min: 50, name: "🚀 AI 协同者", desc: "您已能较好地借助 AI 处理管理工作，但在部分维度上仍有明显提升空间，系统化训练可让您更进一步。" },
+  { min: 35, name: "🌱 AI 探索者", desc: "您已开始接触 AI，但协作方式仍较为初级，存在「用不好、不敢用」的困扰——这恰恰是提升最快的阶段。" },
+  { min: 0,  name: "🚪 AI 起步者", desc: "AI 对您而言还比较陌生。别担心，AIQ 与 IQ 无关、人人可习得，现在开始正是最好的时机。" },
+];
+
+const SOLUTIONS = {
+  U: "参加「校长 AI 认知课」：系统理解大模型的原理、能力边界与教育场景风险，建立科学 AI 观。",
+  A: "引入「学校事务人机分工工作坊」：梳理管理、教研、德育高频任务清单，逐项明确人机分工策略。",
+  I: "落地「AI 输出审核规范」：为学校建立公文、评语、教研成果的 AI 内容核查流程，规避合规与质量风险。",
+  O: "开展「提示词与迭代实战训练」：以学校真实任务为素材，手把手训练多轮对话与提示词工程能力。",
+};
+
+/* ================= 逻辑 ================= */
+let current = 0;
+const answers = new Array(QUESTIONS.length).fill(0);
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  current = 0;
+  answers.fill(0);
+  renderQuestion();
+  showPage("page-quiz");
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  document.getElementById("qDim").textContent =
+    "维度 " + "①②③④"[["U","A","I","O"].indexOf(q.dim)] + " · " + DIMS[q.dim].name;
+  document.getElementById("qText").textContent = (current + 1) + ". " + q.text;
+  document.getElementById("progressFill").style.width = ((current) / QUESTIONS.length * 100) + "%";
+  document.getElementById("progressText").textContent = (current + 1) + " / " + QUESTIONS.length;
+
+  const labels = ["完全不符合", "不太符合", "不确定", "比较符合", "完全符合"];
+  const row = document.getElementById("optRow");
+  row.innerHTML = "";
+  labels.forEach((label, i) => {
+    const val = i + 1;
+    const div = document.createElement("div");
+    div.className = "opt" + (answers[current] === val ? " selected" : "");
+    div.innerHTML = '<span class="num">' + val + '</span><span>' + label + '</span>';
+    div.onclick = () => {
+      answers[current] = val;
+      row.querySelectorAll(".opt").forEach(o => o.classList.remove("selected"));
+      div.classList.add("selected");
+      setTimeout(() => {
+        if (current < QUESTIONS.length - 1) { current++; renderQuestion(); }
+        else { showResult(); }
+      }, 220);
+    };
+    row.appendChild(div);
+  });
+}
+
+function showResult() {
+  // 计分
+  const dimScores = { U: 0, A: 0, I: 0, O: 0 };
+  QUESTIONS.forEach((q, i) => {
+    const v = q.reverse ? (6 - answers[i]) : answers[i];
+    dimScores[q.dim] += v; // 每维度 4~20
+  });
+  const total = Object.values(dimScores).reduce((a, b) => a + b, 0);
+
+  // 等级
+  const tier = TIERS.find(t => total >= t.min);
+
+  // 展示
+  const name = document.getElementById("inpName").value.trim() || "校长";
+  const school = document.getElementById("inpSchool").value.trim();
+  document.getElementById("rName").textContent =
+    (school ? school + " · " : "") + name + " 的 AIQ 测评报告";
+  document.getElementById("rScore").textContent = total;
+  document.getElementById("rTier").textContent = tier.name;
+  document.getElementById("rTierDesc").textContent = tier.desc;
+
+  // 维度条形图
+  const bars = document.getElementById("dimBars");
+  bars.innerHTML = "";
+  let weakest = "U";
+  Object.keys(DIMS).forEach(k => {
+    const s = dimScores[k], pct = s / 20 * 100;
+    if (dimScores[k] < dimScores[weakest]) weakest = k;
+    const level = s >= 15 ? "优势" : s >= 11 ? "中等" : "待提升";
+    const row = document.createElement("div");
+    row.className = "dim-row";
+    row.innerHTML =
+      '<div class="dim-head"><b>' + DIMS[k].name + '</b><span>' + s + ' / 20 · ' + level + '</span></div>' +
+      '<div class="bar"><i style="width:' + pct + '%;background:' + DIMS[k].color + '"></i></div>' +
+      '<div class="dim-note">' + DIMS[k].note + ' —— ' + (s >= 15 ? DIMS[k].high : DIMS[k].low) + '</div>';
+    bars.appendChild(row);
+  });
+
+  // 短板分析（取最弱的 1~2 个维度）
+  const sorted = Object.keys(DIMS).sort((a, b) => dimScores[a] - dimScores[b]);
+  const focus = sorted.slice(0, 2);
+  document.getElementById("gapBox").innerHTML =
+    "<b>您最需要关注的维度：「" + DIMS[weakest].name + "」（" + dimScores[weakest] + " / 20）</b>" +
+    "<p>" + DIMS[weakest].low + "</p>" +
+    "<p>研究发现：AIQ 是一种可以通过训练显著提升的能力，短板所在正是投入产出比最高的改进方向。</p>";
+
+  // 提升建议
+  const list = document.getElementById("solutionList");
+  list.innerHTML = "";
+  focus.forEach(k => {
+    const li = document.createElement("li");
+    li.textContent = SOLUTIONS[k];
+    list.appendChild(li);
+  });
+  const liAll = document.createElement("li");
+  liAll.textContent = "建议以 3 个月为周期复测 AIQ，跟踪团队整体提升曲线。";
+  list.appendChild(liAll);
+
+  showPage("page-result");
+}
+
+function restart() { showPage("page-home"); }
+
+function showQR() {
+  const card = document.getElementById("qrCard");
+  card.style.display = card.style.display === "none" ? "block" : "none";
+  const box = document.getElementById("qrBox");
+  box.innerHTML = "";
+  const url = location.href.split("#")[0];
+  try {
+    new QRCode(box, { text: url, width: 180, height: 180,
+      colorDark: "#1a3a6b", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+  } catch (e) {
+    box.innerHTML = '<p style="color:#c00;font-size:13px">二维码组件需联网加载。<br>请将此链接复制到「草料二维码」等工具生成：<br><b style="word-break:break-all">' + url + '</b></p>';
+  }
+}
+</script>
+</body>
+</html>
